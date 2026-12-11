@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>ระบบสอบเทียบเครื่องมือห้องปฏิบัติการ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--tx:#1c2430;--mu:#667085;--bd:#dde3ea;--pr:#0f6fbd;--ok:#12805c;--okb:#dcf5ea;--no:#b42318;--nob:#fde7e4;--wa:#9a5b00;--wab:#fff0d1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10151c;--card:#19212b;--tx:#e8edf3;--mu:#98a4b3;--bd:#2c3744;--pr:#5aaeea;--ok:#5fd3a5;--okb:#0f3a2c;--no:#ff9a8f;--nob:#4a1b17;--wa:#ffc766;--wab:#463104;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Sarabun","Noto Sans Thai",system-ui,sans-serif}
+header{padding:16px 20px 0;max-width:1100px;margin:auto}h1{font-size:20px;margin:0 0 10px}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--bd);overflow-x:auto}
+nav button{border:0;background:none;color:var(--mu);padding:10px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--pr);border-color:var(--pr);font-weight:600}
+main{max-width:1100px;margin:auto;padding:16px 20px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+label{font-size:13px;color:var(--mu);display:block}
+input,select{width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:7px;background:var(--bg);color:var(--tx);font:inherit}
+button.b{background:var(--pr);color:#fff;border:0;padding:8px 14px;border-radius:7px;font:inherit;cursor:pointer}
+button.g{background:none;border:1px solid var(--bd);color:var(--tx);padding:4px 9px;border-radius:7px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:600;font-size:13px}
+td input{min-width:70px;padding:4px 6px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600}
+.ok{background:var(--okb);color:var(--ok)}.no{background:var(--nob);color:var(--no)}.wa{background:var(--wab);color:var(--wa)}.mu{background:var(--bd);color:var(--mu)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px}.mu-t{color:var(--mu);font-size:13px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.stats div{flex:1;min-width:120px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 14px}.stats b{font-size:22px;display:block}
+</style></head><body>
+<header><h1>🔬 ระบบสอบเทียบเครื่องมือห้องปฏิบัติการ</h1>
+<nav id="nav"><button data-t="reg" class="on">1. ทะเบียนเครื่องมือ</button><button data-t="ai">2. วิเคราะห์ผลสอบเทียบ (AI)</button><button data-t="sch">3. ตารางกำหนดสอบเทียบ</button><button data-t="his">4. ข้อมูลรายเครื่อง</button></nav></header>
+<main>
+<section id="reg">
+ <div class="card"><b id="ftitle">เพิ่มเครื่องมือ</b>
+  <div class="grid" style="margin-top:8px">
+   <div><label>รหัสเครื่องมือ *</label><input id="f_id"></div>
+   <div><label>ชื่อเครื่องมือ *</label><input id="f_name"></div>
+   <div><label>ยี่ห้อ / รุ่น</label><input id="f_model"></div>
+   <div><label>Serial No.</label><input id="f_sn"></div>
+   <div><label>สถานที่ใช้งาน</label><input id="f_loc"></div>
+   <div><label>รอบสอบเทียบ (เดือน)</label><input id="f_int" type="number" min="1" value="12"></div>
+   
+  </div>
+  <div style="margin-top:14px"><b>จุดสอบเทียบมาตรฐาน</b> <span class="mu-t">— กำหนดไว้ครั้งเดียว ระบบจะเติมให้อัตโนมัติทุกครั้งที่สอบเทียบ (เช่น เครื่องปั่นเหวี่ยง: UUC setting 4000, 8000, 12000 rpm)</span>
+  <div class="tw"><table><thead><tr><th>จุดสอบเทียบ</th><th>UUC setting</th><th>หน่วย</th><th>เกณฑ์ที่ใช้สอบเทียบ</th><th>เกณฑ์การยอมรับ ±</th><th></th></tr></thead><tbody id="s_b"></tbody></table></div>
+  <button class="g" id="s_add" style="margin-top:6px">+ เพิ่มจุดมาตรฐาน</button></div>
+  <div class="row"><button class="b" id="fsave">บันทึก</button><button class="g" id="fclr">ล้างฟอร์ม</button><span id="fmsg" class="mu-t"></span></div></div>
+ <div class="card tw"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>ยี่ห้อ/รุ่น</th><th>Serial</th><th>สถานที่</th><th>รอบ (ด.)</th><th>จุดมาตรฐาน</th><th>ผลล่าสุด</th><th></th></tr></thead><tbody id="regb"></tbody></table><div id="rege" class="mu-t"></div></div>
+</section>
+
+<section id="ai" hidden>
+ <div class="card"><b>อัปโหลดใบรายงานผลสอบเทียบ (PDF)</b>
+  <p class="mu-t" style="margin:4px 0">AI จะดึงค่า Error (ERR), ค่าความไม่แน่นอน (U) และเกณฑ์ทุกจุดจากไฟล์ แล้วตรวจสอบว่าช่วง ERR−U ถึง ERR+U อยู่ในเกณฑ์หรือไม่</p>
+  <div class="grid"><div><label>เครื่องมือ *</label><select id="a_eq"></select></div><div><label>ไฟล์ PDF *</label><input type="file" id="a_file" accept="application/pdf"></div></div>
+  <div class="row"><button class="b" id="a_go">ให้ AI อ่านและดึงข้อมูล</button><button class="g" id="a_man">หรือ กรอกจุดสอบเทียบเอง (ไม่ใช้ PDF)</button><span id="a_msg" class="mu-t"></span></div></div>
+ <div id="a_res" class="card" hidden>
+  <div class="grid"><div><label>เลขที่ใบรายงาน</label><input id="r_cert"></div><div><label>วันที่สอบเทียบ</label><input id="r_date" type="date"></div><div><label>หน่วย (ค่าเริ่มต้น)</label><input id="r_unit"></div></div>
+  <p class="mu-t">ตรวจและแก้ไขค่าได้ก่อนบันทึก — ผ่านเมื่อช่วง ERR−U ถึง ERR+U อยู่ในขอบเขตเกณฑ์ −เกณฑ์ ถึง +เกณฑ์ (0 = UUC setting) · เกณฑ์ใส่หน่วย % ได้ (คิดจาก UUC setting) · ถ้ามีหลายเกณฑ์ ใช้ตัวที่เข้มที่สุด</p><button class="b" id="r_add2" style="margin-bottom:10px">+ เพิ่มจุดสอบเทียบ</button>
+  <div class="tw"><table><thead><tr><th>จุดสอบเทียบ</th><th>เกณฑ์ที่ใช้สอบเทียบ (เวลา / ความเร็วรอบ ฯลฯ)</th><th>UUC setting</th><th>ค่าที่อ่านได้</th><th>หน่วย</th><th>ERR</th><th>U (±)</th><th>เกณฑ์การยอมรับ ± (เพิ่มได้หลายเกณฑ์)</th><th>ERR−U</th><th>ERR+U</th><th>ขอบเขตเกณฑ์ (−เกณฑ์ ถึง +เกณฑ์)</th><th>ผล</th><th></th></tr></thead><tbody id="r_b"></tbody></table></div>
+  <div class="row"><button class="g" id="r_add">+ เพิ่มจุด</button><b id="r_sum"></b><button class="b" id="r_save" style="margin-left:auto">บันทึกผลสอบเทียบ</button></div></div>
+</section>
+
+<section id="sch" hidden>
+ <div class="stats" id="stats"></div>
+ <div class="card tw"><table><thead><tr><th>รหัส</th><th>เครื่องมือ</th><th>สอบเทียบล่าสุด</th><th>รอบ</th><th>ครบกำหนดครั้งถัดไป</th><th>เหลือ (วัน)</th><th>ผลล่าสุด</th><th>สถานะ</th></tr></thead><tbody id="sb"></tbody></table><div id="se" class="mu-t"></div></div>
+ <div class="row" style="margin:0"><button class="g" id="csv">ดาวน์โหลด CSV</button></div>
+</section>
+<section id="his" hidden>
+ <div class="card"><label>เลือกเครื่องมือ</label><select id="h_eq"></select></div><div id="h_out"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let eq=[],col=null,editing=null,pts=[],DAY=864e5;
+const LS='labcal_v1';
+const fd=d=>d?new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}):'-';
+const addM=(d,m)=>{const x=new Date(d);x.setMonth(x.getMonth()+m);return x};
+const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+const last=e=>(e.records||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+const next=e=>{const l=last(e);return l?addM(l.date,+e.interval||12):null};
+// ---- evaluation: pass if ERR-U .. ERR+U within ±limit
+function limsOf(p,tol){let a=(p.lims||[]).map(x=>num(x.v)).filter(x=>x!=null).map(Math.abs);if(!a.length&&num(p.lim)!=null)a=[Math.abs(+p.lim)];if(!a.length&&tol!=null)a=[tol];return a}
+function evalPt(p){const e=num(p.err),u=num(p.u)??0,n=num(p.nominal),pu=String(p.unit||'').trim();
+ const a=(p.lims||[]).filter(x=>num(x.v)!=null).map(x=>{const v=Math.abs(+x.v);return String(x.u||'').trim()==='%'&&pu!=='%'?(n==null?null:Math.abs(n)*v/100):v});
+ if(e==null||!a.length||a.includes(null))return null;const L=Math.min(...a),lo=e-u,hi=e+u;return{lo,hi,min:-L,max:L,pass:lo>=-L&&hi<=L}}
+function overall(ps,tol){const r=ps.map(p=>evalPt(p,tol));if(!r.length||r.some(x=>x==null))return 'unk';return r.every(x=>x.pass)?'pass':'fail'}
+const tag=r=>r==='pass'?'<span class="tag ok">ผ่าน</span>':r==='fail'?'<span class="tag no">ไม่ผ่าน</span>':'<span class="tag mu">ไม่มีข้อมูล</span>';
+// ---- storage (shared db when available, else this browser only)
+function persist(e){if(col)col.doc(e.id).set(e).catch(()=>{});else try{localStorage.setItem(LS,JSON.stringify(eq))}catch(_){}}
+function remove(id){eq=eq.filter(x=>x.id!==id);if(col)col.doc(id).delete().catch(()=>{});else try{localStorage.setItem(LS,JSON.stringify(eq))}catch(_){}render()}
+try{eq=JSON.parse(localStorage.getItem(LS)||'[]')}catch(_){}
+(async()=>{try{const db=await claude.use('db');if(db){col=db.collection('equipment');col.onSnapshot(s=>{eq=s.docs.map(d=>({...d.data(),id:d.id}));render()},()=>{})}}catch(_){}render()})();
+// ---- tabs
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===e.target));['reg','ai','sch','his'].forEach(s=>$(s).hidden=s!==t)};
+// ---- registry
+const F=['id','name','model','sn','loc','int'];
+function clr(){editing=null;F.forEach(k=>$('f_'+k).value=k==='int'?12:'');$('f_id').disabled=false;$('ftitle').textContent='เพิ่มเครื่องมือ';std=[];rstd()}
+$('fclr').onclick=clr;
+$('fsave').onclick=()=>{const id=$('f_id').value.trim(),name=$('f_name').value.trim();if(!id||!name){$('fmsg').textContent='กรอกรหัสและชื่อเครื่องมือ';return}
+ if(id.includes('/')||(!editing&&eq.some(x=>x.id===id))){$('fmsg').textContent='รหัสซ้ำหรือไม่ถูกต้อง';return}
+ const old=eq.find(x=>x.id===id),e={...(old||{records:[]}),id,name,model:$('f_model').value,sn:$('f_sn').value,loc:$('f_loc').value,interval:+$('f_int').value||12,std:JSON.parse(JSON.stringify(std))};
+ eq=old?eq.map(x=>x.id===id?e:x):[...eq,e];persist(e);clr();$('fmsg').textContent='บันทึกแล้ว';render()};
+$('regb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id,x=eq.find(y=>y.id===id);
+ if(b.dataset.a==='edit'){editing=id;$('f_id').value=x.id;$('f_id').disabled=true;$('f_name').value=x.name;$('f_model').value=x.model||'';$('f_sn').value=x.sn||'';$('f_loc').value=x.loc||'';$('f_int').value=x.interval;$('ftitle').textContent='แก้ไข '+id;std=JSON.parse(JSON.stringify(x.std||[]));rstd();scrollTo(0,0)}
+ else if(b.dataset.a==='del'){if(b.dataset.s){remove(id)}else{b.dataset.s=1;b.textContent='ยืนยันลบ?'}}};
+// ---- AI extraction
+$('a_go').onclick=async()=>{const id=$('a_eq').value,f=$('a_file').files[0],m=$('a_msg');
+ if(!id||!f){m.textContent='เลือกเครื่องมือและไฟล์ PDF';return}
+ $('a_go').disabled=true;m.textContent='กำลังอ่าน PDF...';
+ try{
+  if(!window.pdfjsLib)throw new Error('โหลดตัวอ่าน PDF ไม่ได้ (pdf.js)');
+  const W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc=W;
+  if(!window.pdfjsWorker)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src=W;s.onload=ok;s.onerror=()=>ko(new Error('โหลด worker ของ pdf.js ไม่ได้'));document.head.appendChild(s)});
+  let pdf;try{pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise}catch(e){throw new Error('เปิดไฟล์ PDF ไม่ได้: '+(e.message||e))}
+  let txt='',imgs=[];
+  for(let i=1;i<=Math.min(pdf.numPages,15);i++){const pg=await pdf.getPage(i),c=await pg.getTextContent();let y=null;
+   for(const t of c.items){const yy=Math.round(t.transform[5]);txt+=(y!==null&&Math.abs(yy-y)>3?'\n':' ')+t.str;y=yy}txt+='\n--- page break ---\n'}
+  const sample=await claude.use('sample');if(!sample)throw new Error('ฟีเจอร์ AI ไม่พร้อมใช้งาน (ต้องเปิดผ่าน claude.ai)');
+  let opt={modelTier:'default'};
+  if(txt.replace(/\W/g,'').length<80&&(await sample.limits()).images){m.textContent='PDF เป็นภาพสแกน กำลังแปลงเป็นรูป...';
+   for(let i=1;i<=Math.min(pdf.numPages,4);i++){const pg=await pdf.getPage(i),v=pg.getViewport({scale:1.6}),cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;imgs.push(await new Promise(r=>cv.toBlob(r,'image/png')))}opt.images=imgs}
+  m.textContent='AI กำลังวิเคราะห์...';
+  const q=`You extract data from a laboratory instrument calibration certificate. Return ONLY JSON: {"cert":string,"date":"YYYY-MM-DD" (calibration date, convert Buddhist year BE to CE by subtracting 543),"unit":string,"points":[{"name":string (parameter/point label),"nominal":number|null (the UUC setting: the value the unit under calibration was set to, e.g. 12000 rpm; labelled "UUC setting" in the certificate),"measured":number|null (UUC reading),"err":number (the error ERR printed in the certificate = UUC reading minus standard value, a deviation around 0; keep sign; if the certificate gives it in percent, use the percent value and set unit to %),"u":number (expanded uncertainty, positive),"unit":string (unit of err/u),"conds":[{"n":string (name of the calibration setpoint/condition such as time, rotational speed, temperature, load),"v":number|string,"u":string (unit e.g. min, rpm, °C)}] (all setpoints/conditions applied for this point; [] if none),"lims":[{"v":number (positive ± acceptance limit),"u":string (use "%" when the limit is a percentage such as 10%)}] (EVERY acceptance criterion stated for this point, can be several; [] if none)}]}. Include EVERY calibration point in every table. Prefer the error stated in the certificate; compute it yourself only if none is stated. Use null if unknown.\n\n`+(imgs.length?'(see attached page images)':'DOCUMENT TEXT:\n'+txt.slice(0,40000));
+  let j;try{j=await sample.json(q,opt)}catch(e){throw new Error('AI ตอบไม่สำเร็จ ('+(e.code||'')+' '+(e.message||'')+')'+(e.code==='not_granted'?' — กรุณาอนุญาตการใช้ AI เมื่อระบบถาม':''))}
+  if(!j||!Array.isArray(j.points))throw new Error('AI ไม่พบตารางผลสอบเทียบในไฟล์');
+  $('r_cert').value=j.cert||'';$('r_date').value=j.date||'';$('r_unit').value=j.unit||'';pts=(j.points||[]).map(p=>({...p,unit:p.unit||j.unit||'',conds:(p.conds||[]).map(c=>({n:c.n||'',v:c.v??'',u:c.u||''})),lims:p.lims&&p.lims.length?p.lims:(p.lim!=null?[{v:p.lim,u:p.unit||j.unit||''}]:[])}));
+  const ms=mergeStd();$('a_res').hidden=false;rpts();m.textContent=`ดึงข้อมูลได้ ${pts.length-ms} จุดจาก PDF`+(ms?` และเติมจุดมาตรฐานที่ไม่พบใน PDF ${ms} จุด (กรอก ERR/U เอง)`:'')+' — โปรดตรวจสอบความถูกต้อง';
+ }catch(e){console.error(e);m.textContent='ผิดพลาด: '+(e.message||e.code||e)}
+ $('a_go').disabled=false};
+const tolOf=()=>null;
+const sg=v=>(v>0?'+':'')+(+v.toFixed(4));
+const rg=(r,u)=>sg(r.min)+' ถึง '+sg(r.max)+(u?' '+esc(u):'');
+const fm=(v,u)=>v==null?'-':(+v.toFixed(4))+(u?' '+esc(u):'');
+function rpts(){const tol=tolOf();
+ $('r_b').innerHTML=pts.map((p,i)=>{p.conds=p.conds||[];p.lims=p.lims||[];const r=evalPt(p,tol);
+  const c=(k,t='number')=>`<td><input data-i="${i}" data-k="${k}" type="${t}" step="any" value="${esc(p[k])}"></td>`;
+  const cc=p.conds.map((x,j)=>`<div style="display:flex;gap:3px;margin-bottom:3px"><input data-i="${i}" data-g="conds" data-j="${j}" data-k="n" type="text" placeholder="ชื่อ เช่น เวลา, ความเร็วรอบ" value="${esc(x.n)}" style="min-width:150px"><input data-i="${i}" data-g="conds" data-j="${j}" data-k="v" type="text" placeholder="ค่า (ตัวเลข/ข้อความ)" value="${esc(x.v)}" style="min-width:150px"><input data-i="${i}" data-g="conds" data-j="${j}" data-k="u" type="text" placeholder="หน่วย" value="${esc(x.u)}" style="min-width:80px"><button class="g" data-dc="${i},${j}">✕</button></div>`).join('')+`<button class="g" data-ac="${i}">+ เกณฑ์สอบเทียบ</button>`;
+  const ll=p.lims.map((x,j)=>`<div style="display:flex;gap:3px;margin-bottom:3px"><span>±</span><input data-i="${i}" data-g="lims" data-j="${j}" data-k="v" type="number" step="any" placeholder="ค่า" value="${esc(x.v)}" style="min-width:70px"><input data-i="${i}" data-g="lims" data-j="${j}" data-k="u" placeholder="หน่วย" value="${esc(x.u)}" style="min-width:55px"><button class="g" data-dl="${i},${j}">✕</button></div>`).join('')+`<button class="g" data-al="${i}">+ เกณฑ์การยอมรับ</button>`;
+  return `<tr>${c('name','text')}<td>${cc}</td>${c('nominal')}${c('measured')}${c('unit','text')}${c('err')}${c('u')}<td>${ll}</td><td class="lo">${r?fm(r.lo,p.unit):'-'}</td><td class="hi">${r?fm(r.hi,p.unit):'-'}</td><td class="rg">${r?rg(r,p.unit):'-'}</td><td class="rs">${tag(r?r.pass?'pass':'fail':'unk')}</td><td><button class="g" data-cp="${i}" title="คัดลอกจุดนี้">คัดลอก</button> <button class="g" data-del="${i}">✕</button></td></tr>`}).join('');
+ $('r_sum').innerHTML='ผลรวม: '+tag(overall(pts,tol))}
+$('r_b').oninput=e=>{const t=e.target,d=t.dataset;if(d.k==null)return;const p=pts[+d.i],v=t.type==='number'?(t.value===''?null:+t.value):t.value;
+ if(d.g)p[d.g][+d.j][d.k]=v;else p[d.k]=v;
+ const r=evalPt(p,tolOf()),tr=t.closest('tr');tr.querySelector('.lo').innerHTML=r?fm(r.lo,p.unit):'-';tr.querySelector('.hi').innerHTML=r?fm(r.hi,p.unit):'-';tr.querySelector('.rg').innerHTML=r?rg(r,p.unit):'-';tr.querySelector('.rs').innerHTML=tag(r?r.pass?'pass':'fail':'unk');$('r_sum').innerHTML='ผลรวม: '+tag(overall(pts,tolOf()))};
+$('r_b').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.cp!=null)pts.splice(+d.cp+1,0,JSON.parse(JSON.stringify(pts[+d.cp])));
+ else if(d.del!=null)pts.splice(+d.del,1);
+ else if(d.ac!=null)pts[+d.ac].conds.push({n:'',v:'',u:''});
+ else if(d.al!=null)pts[+d.al].lims.push({v:null,u:pts[+d.al].unit||''});
+ else if(d.dc!=null){const[i,j]=d.dc.split(',');pts[+i].conds.splice(+j,1)}
+ else if(d.dl!=null){const[i,j]=d.dl.split(',');pts[+i].lims.splice(+j,1)}
+ else return;rpts()};
+$('r_add').onclick=()=>{pts.push({name:'',err:null,u:null,unit:$('r_unit').value,conds:[],lims:[]});rpts()};
+// ---- per-equipment history page
+function rhis(){const cur=$('h_eq').value;$('h_eq').innerHTML='<option value="">— เลือกเครื่องมือ —</option>'+eq.map(e=>`<option value="${esc(e.id)}">${esc(e.id)} · ${esc(e.name)}</option>`).join('');$('h_eq').value=cur;showHis()}
+function showHis(){const e=eq.find(x=>x.id===$('h_eq').value),o=$('h_out');if(!e){o.innerHTML='<div class="mu-t">เลือกเครื่องมือเพื่อดูข้อมูลและผลสอบเทียบแต่ละครั้ง</div>';return}
+ const recs=(e.records||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),s=status(e);
+ const info=[['ยี่ห้อ / รุ่น',esc(e.model||'-')],['Serial No.',esc(e.sn||'-')],['สถานที่ใช้งาน',esc(e.loc||'-')],['รอบสอบเทียบ',esc(e.interval)+' เดือน'],['ครบกำหนดครั้งถัดไป',s.n?fd(s.n):'-'],['สถานะ',`<span class="tag ${s.k}">${s.t}</span>`]];
+ let h=`<div class="card"><b style="font-size:17px">${esc(e.name)}</b> <span class="mu-t">(รหัส ${esc(e.id)})</span><div class="grid" style="margin-top:8px">${info.map(([k,v])=>`<div><label>${k}</label>${v}</div>`).join('')}</div></div>`;
+ h+=`<div class="card"><b>ผลการสอบเทียบแต่ละครั้ง (${recs.length} ครั้ง)</b>`+(recs.length?'':'<div class="mu-t">ยังไม่มีผลสอบเทียบ</div>');
+ recs.forEach((r,ri)=>{h+=`<details ${ri===0?'open':''} style="margin-top:10px;border-top:1px solid var(--bd);padding-top:8px"><summary style="cursor:pointer">ครั้งที่ ${recs.length-ri} · ${fd(r.date)} · เลขที่ใบรายงาน ${esc(r.cert||'-')} ${tag(r.res)}</summary><div class="tw"><table><thead><tr><th>จุดสอบเทียบ</th><th>เกณฑ์ที่ใช้สอบเทียบ</th><th>UUC setting</th><th>ค่าที่อ่านได้</th><th>หน่วย</th><th>ERR</th><th>U (±)</th><th>เกณฑ์การยอมรับ</th><th>ERR−U</th><th>ERR+U</th><th>ขอบเขตเกณฑ์ (−เกณฑ์ ถึง +เกณฑ์)</th><th>ผล</th></tr></thead><tbody>`+(r.pts||[]).map(p=>{const v=evalPt(p,null),cs=(p.conds||[]).map(c=>esc([c.n,c.v,c.u].filter(x=>x!==''&&x!=null).join(' '))).join(', ')||'-',ls=(p.lims||[]).filter(l=>num(l.v)!=null).map(l=>'± '+esc(l.v)+(l.u?' '+esc(l.u):'')).join(', ')||'-';
+  return `<tr><td>${esc(p.name)}</td><td>${cs}</td><td>${esc(p.nominal??'-')}</td><td>${esc(p.measured??'-')}</td><td>${esc(p.unit)}</td><td>${esc(p.err??'-')}</td><td>${esc(p.u??'-')}</td><td>${ls}</td><td>${v?fm(v.lo,p.unit):'-'}</td><td>${v?fm(v.hi,p.unit):'-'}</td><td>${v?rg(v,p.unit):'-'}</td><td>${tag(v?v.pass?'pass':'fail':'unk')}</td></tr>`}).join('')+`</tbody></table></div><button class="g" data-rd="${esc(r.date)}" style="margin-top:6px">ลบผลครั้งนี้</button></details>`});
+ o.innerHTML=h+'</div>'}
+$('h_eq').onchange=showHis;
+$('h_out').onclick=e=>{const b=e.target.closest('[data-rd]');if(!b)return;if(!b.dataset.s){b.dataset.s=1;b.textContent='ยืนยันลบ?';return}const x=eq.find(y=>y.id===$('h_eq').value);x.records=(x.records||[]).filter(r=>r.date!==b.dataset.rd);persist(x);render()};
+// ---- standard calibration points per equipment
+let std=[];
+const I=(i,g,j,k,v,w,ph,t='text')=>`<input data-s="${i}" ${g?`data-g="${g}" data-j="${j}" `:''}data-k="${k}" type="${t}" step="any" placeholder="${ph||''}" value="${esc(v)}" style="min-width:${w}px">`;
+function rstd(){$('s_b').innerHTML=std.map((p,i)=>{p.conds=p.conds||[];p.lims=p.lims||[];return `<tr><td>${I(i,0,0,'name',p.name,130,'เช่น ความเร็วรอบ')}</td><td>${I(i,0,0,'nominal',p.nominal,80,'12000')}</td><td>${I(i,0,0,'unit',p.unit,70,'rpm')}</td><td>${p.conds.map((x,j)=>`<div style="display:flex;gap:3px;margin-bottom:3px">${I(i,'conds',j,'n',x.n,110,'ชื่อ เช่น เวลา')}${I(i,'conds',j,'v',x.v,90,'ค่า')}${I(i,'conds',j,'u',x.u,60,'หน่วย')}<button class="g" data-dc="${i},${j}">✕</button></div>`).join('')}<button class="g" data-ac="${i}">+ เกณฑ์สอบเทียบ</button></td><td>${p.lims.map((x,j)=>`<div style="display:flex;gap:3px;margin-bottom:3px">±${I(i,'lims',j,'v',x.v,70,'ค่า','number')}${I(i,'lims',j,'u',x.u,60,'หน่วย')}<button class="g" data-dl="${i},${j}">✕</button></div>`).join('')}<button class="g" data-al="${i}">+ เกณฑ์การยอมรับ</button></td><td><button class="g" data-cp="${i}">คัดลอก</button> <button class="g" data-del="${i}">✕</button></td></tr>`}).join('')}
+$('s_add').onclick=()=>{std.push({name:'',nominal:'',unit:'',conds:[],lims:[]});rstd()};
+$('s_b').oninput=e=>{const t=e.target,d=t.dataset;if(d.s==null)return;const p=std[+d.s],v=t.type==='number'?(t.value===''?null:+t.value):t.value;if(d.g)p[d.g][+d.j][d.k]=v;else p[d.k]=v};
+$('s_b').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.cp!=null)std.splice(+d.cp+1,0,JSON.parse(JSON.stringify(std[+d.cp])));
+ else if(d.del!=null)std.splice(+d.del,1);
+ else if(d.ac!=null)std[+d.ac].conds.push({n:'',v:'',u:''});
+ else if(d.al!=null)std[+d.al].lims.push({v:null,u:std[+d.al].unit||''});
+ else if(d.dc!=null){const[i,j]=d.dc.split(',');std[+i].conds.splice(+j,1)}
+ else if(d.dl!=null){const[i,j]=d.dl.split(',');std[+i].lims.splice(+j,1)}
+ else return;rstd()};
+// fill a calibration session from the equipment's standard points
+const tpl=()=>JSON.parse(JSON.stringify(eq.find(x=>x.id===$('a_eq').value)?.std||[])).map(p=>({...p,nominal:num(p.nominal)??p.nominal,measured:null,err:null,u:null,conds:p.conds||[],lims:p.lims||[]}));
+function mergeStd(){let miss=0;tpl().forEach(s=>{const free=pts.filter(p=>!p.std);
+ const m=(num(s.nominal)!=null&&free.find(p=>num(p.nominal)!=null&&num(p.nominal)===num(s.nominal)))||free.find(p=>p.name&&p.name===s.name&&String(p.nominal)===String(s.nominal));
+ if(m){m.std=1;if(!m.name)m.name=s.name;if(!m.unit)m.unit=s.unit;if(!(m.conds||[]).length)m.conds=s.conds;if(!(m.lims||[]).some(l=>num(l.v)!=null))m.lims=s.lims}else{s.std=1;pts.push(s);miss++}});return miss}
+$('a_eq').onchange=rpts;
+$('r_add2').onclick=()=>$('r_add').click();
+$('a_man').onclick=()=>{if(!$('a_eq').value){$('a_msg').textContent='เลือกเครื่องมือก่อน';return}pts=tpl();if(!pts.length)pts=[{name:'',err:null,u:null,unit:'',conds:[],lims:[]}];$('r_cert').value='';$('r_unit').value='';$('r_date').value=new Date().toISOString().slice(0,10);$('a_res').hidden=false;rpts();$('a_msg').textContent='กรอกจุดสอบเทียบด้านล่าง'};
+$('r_save').onclick=()=>{const x=eq.find(y=>y.id===$('a_eq').value),d=$('r_date').value;if(!x||!d){$('a_msg').textContent='ระบุวันที่สอบเทียบ';return}
+ const rec={date:d,cert:$('r_cert').value,unit:$('r_unit').value,pts,res:overall(pts,null)};
+ x.records=[...(x.records||[]).filter(r=>r.date!==d),rec];persist(x);pts=[];$('a_res').hidden=true;$('a_file').value='';$('a_msg').textContent='บันทึกผลแล้ว — ดูกำหนดครั้งถัดไปที่แท็บ 3';render()};
+// ---- render registry + schedule
+function status(e){const n=next(e);if(!n)return{k:'mu',t:'ยังไม่เคยสอบเทียบ',d:null,n:null};const d=Math.ceil((n-Date.now())/DAY);return d<0?{k:'no',t:'เกินกำหนด',d,n}:d<=30?{k:'wa',t:'ใกล้ถึงกำหนด',d,n}:{k:'ok',t:'ปกติ',d,n}}
+function render(){rhis();
+ $('regb').innerHTML=eq.map(e=>{const l=last(e);return `<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(e.model)}</td><td>${esc(e.sn)}</td><td>${esc(e.loc)}</td><td>${esc(e.interval)}</td><td>${(e.std||[]).length}</td><td>${l?tag(l.res):'-'}</td><td><button class="g" data-a="edit" data-id="${esc(e.id)}">แก้ไข</button> <button class="g" data-a="del" data-id="${esc(e.id)}">ลบ</button></td></tr>`}).join('');
+ $('rege').textContent=eq.length?'':'ยังไม่มีเครื่องมือ — เพิ่มจากฟอร์มด้านบน';
+ const cur=$('a_eq').value;$('a_eq').innerHTML='<option value="">— เลือก —</option>'+eq.map(e=>`<option value="${esc(e.id)}">${esc(e.id)} · ${esc(e.name)}</option>`).join('');$('a_eq').value=cur;
+ const rows=eq.map(e=>({e,s:status(e),l:last(e)})).sort((a,b)=>(a.s.n?+a.s.n:-1)-(b.s.n?+b.s.n:-1));
+ const c=k=>rows.filter(r=>r.s.k===k).length;
+ $('stats').innerHTML=`<div><b>${eq.length}</b>เครื่องมือทั้งหมด</div><div><b style="color:var(--no)">${c('no')}</b>เกินกำหนด</div><div><b style="color:var(--wa)">${c('wa')}</b>ใกล้ถึงกำหนด (≤30 วัน)</div><div><b style="color:var(--ok)">${c('ok')}</b>ปกติ</div><div><b>${rows.filter(r=>r.l?.res==='fail').length}</b>ผลล่าสุดไม่ผ่าน</div>`;
+ $('sb').innerHTML=rows.map(({e,s,l})=>`<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${l?fd(l.date):'-'}</td><td>${esc(e.interval)} ด.</td><td>${s.n?fd(s.n):'-'}</td><td>${s.d==null?'-':s.d}</td><td>${l?tag(l.res):'-'}</td><td><span class="tag ${s.k}">${s.t}</span></td></tr>`).join('');
+ $('se').textContent=eq.length?'':'ยังไม่มีข้อมูล';
+ $('csv').onclick=async()=>{const h=['รหัส','ชื่อ','สอบเทียบล่าสุด','รอบ(เดือน)','ครบกำหนด','เหลือ(วัน)','ผลล่าสุด','สถานะ'],q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const t='\ufeff'+[h,...rows.map(({e,s,l})=>[e.id,e.name,l?.date||'',e.interval,s.n?s.n.toISOString().slice(0,10):'',s.d??'',l?.res||'',s.t])].map(r=>r.map(q).join(',')).join('\n');
+  try{const d=await claude.use('downloads');if(d)await d.save({filename:'calibration-schedule.csv',data:t})}catch(_){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));l.download='calibration-schedule.csv';l.click()}}}
+</script></body></html>
