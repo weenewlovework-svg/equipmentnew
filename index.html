@@ -159,7 +159,7 @@ details table tbody tr:nth-child(even) td{background:#fffafc}details summary{pad
 <section id="sch" hidden>
  <div class="card">
   <div style="text-align:center"><b id="cp_title" style="font-size:16px"></b></div>
-  <div class="row" style="justify-content:space-between"><div style="width:170px"><label>ปีงบประมาณ (พ.ศ.)</label><select id="cp_year"></select></div><span class="mu-t">กดช่องเดือนเพื่อใส่/ลบเครื่องหมาย <b>/</b> (เดือนที่กำหนดสอบเทียบ) · ปีงบประมาณเริ่มเดือน ต.ค.</span></div>
+  <div class="row" style="justify-content:space-between"><div style="width:170px"><label>ปีงบประมาณ (พ.ศ.)</label><select id="cp_year"></select></div><button class="g" id="cp_fillcode">เติมรหัสสอบเทียบจากทะเบียนเครื่องมือ</button><span class="mu-t">กดช่องเดือนเพื่อใส่/ลบเครื่องหมาย <b>/</b> (เดือนที่กำหนดสอบเทียบ) · ปีงบประมาณเริ่มเดือน ต.ค.</span></div>
   <div class="tw" style="margin-top:10px"><table id="cp_t"><thead id="cp_h"></thead><tbody id="cp_b"></tbody></table></div><div id="cp_e" class="mu-t"></div>
  </div>
  <div class="card"><b id="cp_ftitle">เพิ่มรายการในแผนการสอบเทียบ</b> <span class="mu-t">— กรอกเองหรือเลือกเครื่องมือจากทะเบียนเพื่อเติมข้อมูลให้อัตโนมัติ</span>
@@ -431,14 +431,19 @@ $('pv_b').onclick=e=>{const b=e.target.closest('button[data-va]');if(!b)return;c
  if(d.va==='del'){if(!b.dataset.s){b.dataset.s=1;b.textContent='ยืนยันลบ?';return}const v=it.visits.find(x=>x.id===d.v);it.visits=it.visits.filter(x=>x.id!==d.v);const a=(it.yrs||{})[v.y];if(a&&(a[v.m]&2)){if(v.hadDone===undefined)a[v.m]=v.was||0;else if(!v.hadDone)a[v.m]&=~2}if(v.cy!=null){const b=(it.yrs||{})[v.cy];if(b&&!v.hadClosed)b[v.cm]&=~4}persistPm(it);rpm()}};
 // ---- calibration plan table (fiscal year, page 4)
 const curFY=()=>{const t=new Date();return String(t.getFullYear()+543+(t.getMonth()>=9?1:0))};
-let cpItems=[],col3=null,cpYear=curFY(),cpEditId=null;
+let cpItems=[],col3=null,cpYear=curFY(),cpEditId=null,cpAuto=false;
 const LS3='labcal_cp_v1',FN=['ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.'];
 try{cpItems=JSON.parse(localStorage.getItem(LS3)||'[]')}catch(_){}
 const saveLocalCp=()=>{try{localStorage.setItem(LS3,JSON.stringify(cpItems))}catch(_){}};
 const persistCp=it=>{if(col3)col3.doc(it.id).set(it).catch(()=>{});else saveLocalCp()};
+const lc=x=>String(x||'').trim().toLowerCase();
+function cpEq(it){let m=eq.find(e=>it.eid&&e.id===it.eid);if(m)return m;
+ if(it.sn&&lc(it.sn).split(/\n|,|;/).some(v=>v.trim()&&eq.some(e=>lc(e.sn)===v.trim()))){m=eq.find(e=>lc(e.sn)&&lc(it.sn).split(/\n|,|;/).map(v=>v.trim()).includes(lc(e.sn)));if(m)return m}
+ const n=lc(it.name),c=eq.filter(e=>n&&(lc(e.model)===n||lc(e.name)===n));return c.length===1?c[0]:null}
+function cpFill(){let n=0;cpItems.forEach(it=>{if(it.code)return;const m=cpEq(it);if(m){it.code=m.id;if(!it.eid)it.eid=m.id;persistCp(it);n++}});return n}
 const br=x=>esc(x||'').replace(/\n/g,'<br>');
 const cpChips=(t,cls)=>{const a=String(t||'').split(/\n|;|,\s+/).map(x=>x.trim()).filter(Boolean);if(!a.length)return '<span class="mu-t">-</span>';return `<div class="cpl">${a.map(x=>{const m=x.includes('(')?null:x.match(/^(.*\S)\s+([A-Za-z\u0E00-\u0E7F%°µμ\/][^\s]*)$/);return `<span class="cpc ${cls}">${m?esc(m[1])+' <span class="un">'+esc(m[2])+'</span>':esc(x)}</span>`}).join('')}</div>`};
-function rcp(){const cur=+curFY(),ys=new Set([cur-1,cur,cur+1,+cpYear]);cpItems.forEach(it=>Object.keys(it.fy||{}).forEach(k=>ys.add(+k)));
+function rcp(){if(!cpAuto&&eq.length&&cpItems.length){cpAuto=true;cpFill()}const cur=+curFY(),ys=new Set([cur-1,cur,cur+1,+cpYear]);cpItems.forEach(it=>Object.keys(it.fy||{}).forEach(k=>ys.add(+k)));
  $('cp_year').innerHTML=[...ys].sort().map(y=>`<option>${y}</option>`).join('');$('cp_year').value=cpYear;$('cpf_y').textContent=cpYear;
  $('cp_title').textContent=`แผนการสอบเทียบเครื่องมืองานเทคนิคการแพทย์ โรงพยาบาลวัดโบสถ์ ประจำปีงบประมาณ ${cpYear}`;
  $('cp_groups').innerHTML=[...new Set(cpItems.map(i=>i.group).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('');
@@ -447,7 +452,7 @@ function rcp(){const cur=+curFY(),ys=new Set([cur-1,cur,cur+1,+cpYear]);cpItems.
  const rows=cpItems.slice().sort((a,b)=>(a.no||0)-(b.no||0)),gs=[];rows.forEach(it=>{const g=it.group||'';if(!gs.includes(g))gs.push(g)});
  let h='';gs.forEach((g,gi)=>{h+=`<tr class="cpg"><td>${gi+1}</td><td colspan="23">${esc(g||'ไม่ระบุกลุ่ม')}</td></tr>`;
   rows.filter(it=>(it.group||'')===g).forEach(it=>{const a=(it.fy||{})[cpYear]||[],id=esc(it.id);
-   h+=`<tr><td></td><td class="l">${esc(it.name)}</td><td>${esc(it.sn||'')}</td><td>${esc(it.code||'-')}</td><td>${cpChips(it.point,'')}</td><td>${cpChips(it.range,'lim')}</td><td>${esc(it.use||'')}</td><td style="white-space:nowrap">${it.freq?esc(it.freq)+' ครั้ง/ปี':''}</td>${FN.map((_,i)=>`<td class="cpm" data-cm="${id}|${i}">${a[i]?'/':''}</td>`).join('')}<td>${esc(it.agency||'')}</td><td>${esc(it.owner||'')}</td><td>${br(it.remark)}</td><td style="white-space:nowrap"><button class="g" data-cpe="${id}">✎ แก้ไข</button> <button class="g" data-cpc="${id}">คัดลอก</button> <button class="g" data-cpd="${id}">ลบ</button></td></tr>`})});
+   h+=`<tr><td></td><td class="l">${esc(it.name)}</td><td>${esc(it.sn||'')}</td><td>${esc(it.code||(cpEq(it)||{}).id||'-')}</td><td>${cpChips(it.point,'')}</td><td>${cpChips(it.range,'lim')}</td><td>${esc(it.use||'')}</td><td style="white-space:nowrap">${it.freq?esc(it.freq)+' ครั้ง/ปี':''}</td>${FN.map((_,i)=>`<td class="cpm" data-cm="${id}|${i}">${a[i]?'/':''}</td>`).join('')}<td>${esc(it.agency||'')}</td><td>${esc(it.owner||'')}</td><td>${br(it.remark)}</td><td style="white-space:nowrap"><button class="g" data-cpe="${id}">✎ แก้ไข</button> <button class="g" data-cpc="${id}">คัดลอก</button> <button class="g" data-cpd="${id}">ลบ</button></td></tr>`})});
  $('cp_b').innerHTML=h;$('cp_e').textContent=cpItems.length?'':'ยังไม่มีรายการ — เพิ่มจากฟอร์มด้านล่าง'}
 function setCpMonths(it){const a=((it&&it.fy)||{})[cpYear]||[];document.querySelectorAll('#cpf_months input').forEach(c=>c.checked=!!a[+c.dataset.fm])}
 function cpClr(){cpEditId=null;['group','name','sn','code','point','range','use','freq','agency','owner','remark'].forEach(k=>$('cpf_'+k).value='');$('cp_eq').value='';setCpMonths(null);$('cp_ftitle').textContent='เพิ่มรายการในแผนการสอบเทียบ';$('cp_fsave').textContent='เพิ่มรายการ'}
@@ -455,12 +460,13 @@ $('cpf_months').innerHTML=FN.map((n,i)=>`<label style="display:inline-flex;gap:5
 $('cp_year').onchange=()=>{cpYear=$('cp_year').value;if(cpEditId)setCpMonths(cpItems.find(x=>x.id===cpEditId));rcp()};
 $('cpf_auto').onclick=()=>{const n=Math.max(1,Math.min(12,Math.round(+$('cpf_freq').value||1)));document.querySelectorAll('#cpf_months input').forEach(c=>c.checked=false);for(let k=0;k<n;k++){const c=document.querySelector('#cpf_months input[data-fm="'+Math.round(k*12/n)+'"]');if(c)c.checked=true}};
 $('cp_eq').onchange=()=>{const e=eq.find(x=>x.id===$('cp_eq').value);if(!e)return;
- $('cpf_group').value=e.type||'';$('cpf_name').value=e.model||e.name;$('cpf_sn').value=e.sn||'';$('cpf_use').value=e.loc||'';$('cpf_owner').value=e.owner||'';$('cpf_agency').value=e.vendor||'';$('cpf_freq').value=+(12/(+e.interval||12)).toFixed(2);
+ $('cpf_group').value=e.type||'';$('cpf_name').value=e.model||e.name;$('cpf_code').value=e.id;$('cpf_sn').value=e.sn||'';$('cpf_use').value=e.loc||'';$('cpf_owner').value=e.owner||'';$('cpf_agency').value=e.vendor||'';$('cpf_freq').value=+(12/(+e.interval||12)).toFixed(2);
  $('cpf_point').value=(e.std||[]).map(p=>[p.nominal,p.unit].filter(x=>x!==''&&x!=null).join(' ')).filter(Boolean).join(', ');
  $('cpf_range').value=[...new Set((e.std||[]).map(p=>{const l=(p.lims||[])[0];return l&&num(l.v)!=null?'±'+l.v+(l.u?' '+l.u:''):''}).filter(Boolean))].join(', ')};
 $('cp_fclr').onclick=cpClr;
+$('cp_fillcode').onclick=()=>{const n=cpFill();$('cp_fmsg').textContent=n?'เติมรหัสสอบเทียบแล้ว '+n+' รายการ':'ไม่มีรายการที่ต้องเติม (หรือไม่พบเครื่องในทะเบียนที่ตรงกัน)';rcp()};
 $('cp_fsave').onclick=()=>{const name=$('cpf_name').value.trim();if(!name){$('cp_fmsg').textContent='กรอกรายการเครื่องมือ';return}
- const f={group:$('cpf_group').value.trim(),name,sn:$('cpf_sn').value.trim(),code:$('cpf_code').value.trim(),point:$('cpf_point').value.trim(),range:$('cpf_range').value.trim(),use:$('cpf_use').value.trim(),freq:num($('cpf_freq').value),agency:$('cpf_agency').value.trim(),owner:$('cpf_owner').value.trim(),remark:$('cpf_remark').value.trim(),eid:$('cp_eq').value};
+ const f={group:$('cpf_group').value.trim(),name,sn:$('cpf_sn').value.trim(),code:$('cpf_code').value.trim(),point:$('cpf_point').value.trim(),range:$('cpf_range').value.trim(),use:$('cpf_use').value.trim(),freq:num($('cpf_freq').value),agency:$('cpf_agency').value.trim(),owner:$('cpf_owner').value.trim(),remark:$('cpf_remark').value.trim(),eid:$('cp_eq').value};{const m=cpEq(f);if(m){if(!f.eid)f.eid=m.id;if(!f.code)f.code=m.id}}
  let it=cpEditId&&cpItems.find(x=>x.id===cpEditId);
  if(it)Object.assign(it,f);else{it={id:'cp'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),no:Date.now(),fy:{},...f};cpItems.push(it)}
  it.fy=it.fy||{};const a=it.fy[cpYear]=(it.fy[cpYear]||[]).concat(Array(12).fill(0)).slice(0,12);document.querySelectorAll('#cpf_months input').forEach(c=>{a[+c.dataset.fm]=c.checked?1:0});
@@ -468,7 +474,7 @@ $('cp_fsave').onclick=()=>{const name=$('cpf_name').value.trim();if(!name){$('cp
 $('cp_b').onclick=e=>{const c=e.target.closest('td[data-cm]');
  if(c){const[id,i]=c.dataset.cm.split('|'),it=cpItems.find(x=>x.id===id);if(!it)return;it.fy=it.fy||{};const a=it.fy[cpYear]=(it.fy[cpYear]||[]).concat(Array(12).fill(0)).slice(0,12);a[+i]=a[+i]?0:1;persistCp(it);rcp();return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.cpe!=null){const it=cpItems.find(x=>x.id===d.cpe);if(!it)return;cpEditId=it.id;['group','name','sn','code','point','range','use','freq','agency','owner','remark'].forEach(k=>$('cpf_'+k).value=it[k]??'');$('cp_eq').value=it.eid||'';setCpMonths(it);$('cp_ftitle').textContent='แก้ไขรายการ: '+it.name;$('cp_fsave').textContent='บันทึกการแก้ไข';$('cp_ftitle').scrollIntoView({behavior:'smooth'})}
+ if(d.cpe!=null){const it=cpItems.find(x=>x.id===d.cpe);if(!it)return;cpEditId=it.id;['group','name','sn','code','point','range','use','freq','agency','owner','remark'].forEach(k=>$('cpf_'+k).value=it[k]??'');$('cp_eq').value=it.eid||'';if(!it.code){const m=cpEq(it);if(m)$('cpf_code').value=m.id}setCpMonths(it);$('cp_ftitle').textContent='แก้ไขรายการ: '+it.name;$('cp_fsave').textContent='บันทึกการแก้ไข';$('cp_ftitle').scrollIntoView({behavior:'smooth'})}
  else if(d.cpc!=null){const it=cpItems.find(x=>x.id===d.cpc);if(!it)return;const n={...JSON.parse(JSON.stringify(it)),id:'cp'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),no:Date.now(),sn:''};cpItems.push(n);persistCp(n);rcp()}
  else if(d.cpd!=null){if(!b.dataset.s){b.dataset.s=1;b.textContent='ยืนยันลบ?';return}cpItems=cpItems.filter(x=>x.id!==d.cpd);if(col3)col3.doc(d.cpd).delete().catch(()=>{});else saveLocalCp();rcp()}};
 // ---- stopwatch calibration (pages 2 and 3)
